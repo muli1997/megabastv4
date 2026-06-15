@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MegaBast Pro - Kazino Gjigante</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+body { background-color: #0b0f19; color: #f8f9fa; font-family: 'Segoe UI', sans-serif; }
+.navbar { background-color: #111827 !important; border-bottom: 2px solid #00ffcc; }
+.Hero-Section { background: linear-gradient(135deg, #151d30 0%, #0b0f19 100%); padding: 35px 0; }
+
+.shqiponja-container {
+width: 120px;
+height: 120px;
+margin: 0 auto 15px auto;
+display: block;
+border-radius: 10px;
+padding: 5px;
+background: rgba(255, 255, 255, 0.02);
+box-shadow: 0px 0px 20px rgba(0, 255, 204, 0.2);
+}
+.shqiponja-img { width: 100%; height: 100%; object-fit: contain; }
+
+.card-custom { background-color: #151d30; border: 1px solid #233253; border-radius: 15px; padding: 25px; text-align: center; }
+
+/* Lobby i lojërave */
+.category-btn { background: #1f293d; color: white; border: 1px solid #374151; padding: 8px 18px; border-radius: 20px; font-weight: 500; margin-right: 8px; margin-bottom: 10px; transition: 0.2s; }
+.category-btn.active, .category-btn:hover { background: #00ffcc; color: #0b0f19; border-color: #00ffcc; fw-bold; }
+
+.game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
+.game-box { background: #111827; border: 1px solid #1f293d; border-radius: 12px; overflow: hidden; text-align: center; transition: 0.3s; position: relative; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; height: 210px; padding: 15px; }
+.game-box:hover { border-color: #ff007f; transform: translateY(-5px); box-shadow: 0 5px 15px rgba(255, 0, 127, 0.2); }
+.game-icon { font-size: 40px; margin-bottom: 10px; }
+.game-title { font-size: 14px; font-weight: bold; margin-bottom: 2px; color: #fff; }
+.game-provider { font-size: 11px; color: #00ffcc; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.hidden-section { display: none; }
+.iframe-container { position: relative; width: 100%; height: 750px; border: 3px solid #00ffcc; border-radius: 0 0 15px 15px; background: #000; }
+iframe { width: 100%; height: 100%; border: none; }
+.live-sync-bar { background: #111827; border: 3px solid #00ffcc; border-bottom: none; border-radius: 15px 15px 0 0; padding: 15px; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand navbar-dark bg-dark sticky-top">
+<div class="container">
+<a class="navbar-brand fw-bold text-uppercase" href="#" onclick="shfaqSeksionin('home')">
+<span style="color: #00ffcc;">Mega</span>Bast <span class="badge bg-danger fs-6">CASINO V4</span>
+</a>
+<div class="d-flex align-items-center">
+<div id="user-info" class="me-3 d-none">
+<span id="global-user-display" class="text-info me-2 fw-bold"></span>
+<span id="global-balance" class="text-warning fw-bold bg-dark px-3 py-1 rounded border border-warning">Bilanci: $0.00</span>
+</div>
+<button class="btn btn-outline-light btn-sm" id="auth-btn" onclick="menaxhoAuth()">Kyçu (Login)</button>
+</div>
+</div>
+</nav>
+
+<!-- KREU -->
+<div id="sec-home" class="Hero-Section container text-center mt-3">
+<div class="shqiponja-container">
+<svg viewBox="0 0 100 100" class="shqiponja-img" xmlns="http://www.w3.org/2000/svg">
+<path d="M50 15 L53 22 L50 25 L47 22 Z M35 25 C30 20, 20 25, 15 35 C25 35, 30 32, 35 38 C28 42, 18 40, 10 50 C22 48, 32 45, 38 52 C25 62, 15 70, 25 85 C32 75, 40 68, 46 62 L48 88 L52 88 L54 62 C60 68, 68 75, 75 85 C85 70, 75 62, 62 52 C68 45, 78 48, 90 50 C82 40, 72 42, 65 38 C70 32, 75 35, 85 35 C80 25, 70 20, 65 25 C60 30, 58 35, 50 38 C42 35, 40 30, 35 25 Z" fill="#ffffff"/>
+</svg>
+</div>
+
+<h2 class="fw-bold mb-4">Sistemi i Menaxhimit të Kazinosë Private</h2>
+
+<!-- PANELI YT SREKRET I ADMINISTRATORIT -->
+<div id="admin-panel" class="row justify-content-center mb-4 d-none">
+<div class="col-md-10">
+<div class="card card-custom border-info text-start" style="background: #111a2e; padding: 20px;">
+<h5 class="fw-bold text-info mb-3">🛠️ Krijo Përdorues të Ri & Shpërndaj Bilanc</h5>
+<div class="row g-2">
+<div class="col-md-3"><input type="text" id="new-user" class="form-control bg-dark text-white border-secondary" placeholder="Emri i Userit"></div>
+<div class="col-md-3"><input type="password" id="new-pass" class="form-control bg-dark text-white border-secondary" placeholder="Fjalëkalimi"></div>
+<div class="col-md-3"><input type="number" id="new-bal" class="form-control bg-dark text-white border-secondary" placeholder="Bilanci ($)" value="1000"></div>
+<div class="col-md-3"><button class="btn btn-info w-100 fw-bold text-dark" onclick="krijoUser()">KRIJO 🚀</button></div>
+</div>
+<div id="admin-msg" class="mt-2 small text-success fw-bold"></div>
+<div id="users-list" class="text-muted small mt-3"></div>
+</div>
+</div>
+</div>
+
+<div class="text-center mb-4">
+<button class="btn btn-cyber btn-lg px-5" onclick="shfaqSeksionin('casino')">HAP LOBBY-N E MADH ME KREJT LOJËRAT 🎰</button>
+</div>
+</div>
+
+<!-- LOGIN SALLA -->
+<div id="sec-login" class="container py-5 hidden-section">
+<div class="row justify-content-center">
+<div class="col-md-5">
+<div class="card card-custom">
+<h3 class="fw-bold mb-3" style="color: #00ffcc;">Identifikohu</h3>
+<input type="text" id="username" class="form-control bg-dark text-white border-secondary mb-3" placeholder="Username">
+<input type="password" id="password" class="form-control bg-dark text-white border-secondary mb-4" placeholder="Password">
+<button class="btn btn-cyber" onclick="kyqu()">Hyni</button>
+<div id="login-error" class="text-danger text-center mt-3 small"></div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SALLA E MADHE ME KATEGORI DHE KREJT LOJËRAT -->
+<div id="sec-casino" class="container-fluid px-4 py-4 hidden-section">
+<div class="d-flex justify-content-between align-items-center mb-4">
+<h3 class="fw-bold mb-0">🎰 SALLA E FILTRUAR E LOJËRAVE</h3>
+<button class="btn btn-outline-light btn-sm" onclick="shfaqSeksionin('home')">↩ Faqja Kryesore</button>
+</div>
+
+<!-- Filtrat e Kategorive -->
+<div class="mb-4 text-start">
+<button class="category-btn active" onclick="filtroLojerat('all', this)">Krejt Lojërat</button>
+<button class="category-btn" onclick="filtroLojerat('slots', this)">Slots (Pragmatic)</button>
+<button class="category-btn" onclick="filtroLojerat('live', this)">Kazino Live</button>
+<button class="category-btn" onclick="filtroLojerat('crash', this)">Lojëra Crash</button>
+</div>
+
+<!-- GRIDI GJIGANT I LOJËRAVE (SHTO LOJËRA SA TË DUASH KËTU) -->
+<div class="game-grid" id="main-game-lobby">
+
+<!-- SLOTS -->
+<div class="game-box" data-cat="slots" onclick="hapLojeReale('Starlight Princess', 'https://demogamesfree.pragmaticplay.net/gs2c/openGame.do?gameSymbol=vs20starlight&lang=en')">
+<div class="game-icon">👸</div>
+<div>
+<div class="game-title">Starlight Princess</div>
+<div class="game-provider">Pragmatic Play</div>
+</div>
+</div>
+
+<div class="game-box" data-cat="slots" onclick="hapLojeReale('Gates of Olympus', 'https://demogamesfree.pragmaticplay.net/gs2c/openGame.do?gameSymbol=vs20olympgate&lang=en')">
+<div class="game-icon">⚡</div>
+<div>
+<div class="game-title">Gates of Olympus</div>
+<div class="game-provider">Pragmatic Play</div>
+</div>
+</div>
+
+<div class="game-box" data-cat="slots" onclick="hapLojeReale('Sweet Bonanza', 'https://demogamesfree.pragmaticplay.net/gs2c/openGame.do?gameSymbol=vs20sbonanza&lang=en')">
+<div class="game-icon">🍬</div>
+<div>
+<div class="game-title">Sweet Bonanza</div>
+<div class="game-provider">Pragmatic Play</div>
+</div>
+</div>
+
+<div class="game-box" data-cat="slots" onclick="hapLojeReale('Sugar Rush', 'https://demogamesfree.pragmaticplay.net/gs2c/openGame.do?gameSymbol=vs20sugarrush&lang=en')">
+<div class="game-icon">🐻</div>
+<div>
+<div class="game-title">Sugar Rush</div>
+<div class="game-provider">Pragmatic Play</div>
+</div>
+</div>
+
+<div class="game-box" data-cat="slots" onclick="hapLojeReale('The Dog House Megaways', 'https://demogamesfree.pragmaticplay.net/gs2c/openGame.do?gameSymbol=vswaysdoghouse&lang=en')">
+<div class="game-icon">🐕</div>
+<div>
+<div class="game-title">Dog House Ways</div>
+<div class="game-provider">Pragmatic Play</div>
+</div>
+</div>
+
+<div class="game-box" data-cat="slots" onclick="hapLojeReale('Big Bass Mission Fishin', 'https://demogamesfree.pragmaticplay.net/gs2c/openGame.do?gameSymbol=vs10bbmfishin&lang=en')">
+<div class="game-icon">🐟</div>
+<div>
+<div class="game-title">Big Bass Mission</div>
+<div class="game-provider">Pragmatic Play</div>
+</div>
+</div>
+
+<div class="game-box" data-cat="slots" onclick="hapLojeReale('Juicy Fruits', 'https://demogamesfree.pragmaticplay.net/gs2c/openGame.do?gameSymbol=vs50juicyfr&lang=en')">
+<div class="game-icon">🍉</div>
+<div>
+<div class="game-title">Juicy Fruits</div>
+<div class="game-provider">Pragmatic Play</div>
+</div>
+</div>
+
+<div class="game-box" data-cat="slots" onclick="hapLojeReale('Cleocatra', 'https://demogamesfree.pragmaticplay.net/gs2c/openGame.do?gameSymbol=vs20cleocatra&lang=en')">
+<div class="game-icon">🐱</div>
+<div>
+<div class="game-title">Cleocatra</div>
+<div class="game-provider">Pragmatic Play</div>
+</div>
+</div>
+
+<!-- LIVE CASINO SIMULATORS -->
+<div class="game-box" data-cat="live" onclick="alert('Duke ngarkuar tryezën e Ruletës Live me Korrespondencë Bilanci...')">
+<div class="game-icon">🎡</div>
+<div>
+<div class="game-title">Roulette Live</div>
+<div class="game-provider">Evolution Live</div>
+</div>
+</div>
+
+<div class="game-box" data-cat="live" onclick="alert('Duke hapur dhomën private Blackjack VIP...')">
+<div class="game-icon">🃏</div>
+<div>
+<div class="game-title">Blackjack VIP</div>
+<div class="game-provider">Evolution Live</div>
+</div>
+</div>
+
+<div class="game-box" data-cat="live" onclick="alert('Duke u lidhur me Baccarat Squeeze...')">
+<div class="game-icon">👑</div>
+<div>
+<div class="game-title">Baccarat Live</div>
+<div class="game-provider">Pragmatic Live</div>
+</div>
+</div>
+
+<!-- CRASH GAMES -->
+<div class="game-box" data-cat="crash" onclick="alert('Aviator origjinal kërkon lidhje direkte API të paguar!')">
+<div class="game-icon">✈️</div>
+<div>
+<div class="game-title">Aviator Real</div>
+<div class="game-provider">Spribe Gaming</div>
+</div>
+</div>
+
+<div class="game-box" data-cat="crash" onclick="alert('Mines Pro po përgatitet...')">
+<div class="game-icon">💣</div>
+<div>
+<div class="game-title">Mines Sweep</div>
+<div class="game-provider">Spribe Gaming</div>
+</div>
+</div>
+
+<div class="game-box" data-cat="crash" onclick="alert('Plinko Ball po hapet...')">
+<div class="game-icon">🟢</div>
+<div>
+<div class="game-title">Plinko Original</div>
+<div class="game-provider">Spribe Gaming</div>
+</div>
+</div>
+
+</div>
+
+<!-- DRITARJA E HAPJES SË LOJËS (IFRAME) -->
+<div id="game-screen-area" class="d-none mt-4">
+<div class="live-sync-bar d-flex flex-wrap justify-content-between align-items-center">
+<div>
+<h5 id="active-game-title" class="fw-bold text-info mb-0">Loja</h5>
+<small class="text-danger fw-bold">⚠️ RREGULLO VLERËN: Meqenëse loja është DEMO, përdor panelin këtu për të vendosur saktë fitimet/humbjet automatike:</small>
+</div>
+
+<div class="d-flex align-items-center bg-black p-2 rounded border border-secondary my-2">
+<input type="number" id="live-calc-input" class="form-control form-control-sm bg-dark text-warning border-warning fw-bold text-center me-2" style="width: 90px;" value="100">
+<button class="btn btn-sm btn-success fw-bold me-1" onclick="ndryshoFondeLive(true)">+ FITIM</button>
+<button class="btn btn-sm btn-danger fw-bold" onclick="ndryshoFondeLive(false)">- HUMBJE</button>
+</div>
+
+<div><button class="btn btn-danger fw-bold btn-sm" onclick="mbyllLojeReale()">Mbyll Lojën X</button></div>
+</div>
+<div class="iframe-container">
+<iframe id="game-iframe" src=""></iframe>
+</div>
+</div>
+</div>
+
+<script>
+// Ruajtja lokale e usera-ve që mos të fshihen kurrë
+if (!localStorage.getItem('MEGA_USERS')) {
+let fillestare = { "admin": { pass: "1234", bal: 5000.00, isAdmin: true } };
+localStorage.setItem('MEGA_USERS', JSON.stringify(fillestare));
+}
+
+let currentUser = "";
+let eshteKycur = false;
+
+function shfaqSeksionin(id) {
+document.getElementById('sec-home').classList.add('hidden-section');
+document.getElementById('sec-login').classList.add('hidden-section');
+document.getElementById('sec-casino').classList.add('hidden-section');
+document.getElementById('sec-' + id).classList.remove('hidden-section');
+rifreskoListaUserave();
+}
+
+function menaxhoAuth() {
+if(eshteKycur) {
+eshteKycur = false; currentUser = "";
+document.getElementById('user-info').classList.add('d-none');
+document.getElementById('admin-panel').classList.add('d-none');
+document.getElementById('auth-btn').innerText = "Kyçu (Login)";
+mbyllLojeReale();
+shfaqSeksionin('home');
+} else { shfaqSeksionin('login'); }
+}
+
+function kyqu() {
+let u = document.getElementById('username').value.trim();
+let p = document.getElementById('password').value;
+let DB = JSON.parse(localStorage.getItem('MEGA_USERS'));
+
+if(DB[u] && DB[u].pass === p) {
+eshteKycur = true; currentUser = u;
+document.getElementById('user-info').classList.remove('d-none');
+document.getElementById('global-user-display').innerText = `👤 ${u}`;
+rifreskoBilancin();
+document.getElementById('auth-btn').innerText = `Shkyçu (${u})`;
+
+if(DB[u].isAdmin) { document.getElementById('admin-panel').classList.remove('d-none'); rifreskoListaUserave(); }
+else { document.getElementById('admin-panel').classList.add('d-none'); }
+shfaqSeksionin('home');
+} else { alert("Gabim kredencialet!"); }
+}
+
+function krijoUser() {
+let userri = document.getElementById('new-user').value.trim();
+let passri = document.getElementById('new-pass').value;
+let balri = parseFloat(document.getElementById('new-bal').value || 100);
+if(!userri || !passri) return;
+
+let DB = JSON.parse(localStorage.getItem('MEGA_USERS'));
+DB[userri] = { pass: passri, bal: balri, isAdmin: false };
+localStorage.setItem('MEGA_USERS', JSON.stringify(DB));
+document.getElementById('new-user').value = ""; document.getElementById('new-pass').value = "";
+rifreskoListaUserave();
+}
+
+function rifreskoListaUserave() {
+let DB = JSON.parse(localStorage.getItem('MEGA_USERS'));
+let html = "<p class='mb-1 text-white fw-bold small'>Përdoruesit nën menaxhimin tënd:</p><ul class='ps-3 text-muted'>";
+for(let key in DB) {
+if(!DB[key].isAdmin) {
+html += `<li><strong>${key}</strong> | Paratë: <span class='text-warning'>$${DB[key].bal.toFixed(2)}</span></li>`;
+}
+}
+html += "</ul>";
+let el = document.getElementById('users-list'); if(el) el.innerHTML = html;
+}
+
+function rifreskoBilancin() {
+if(currentUser) {
+let DB = JSON.parse(localStorage.getItem('MEGA_USERS'));
+document.getElementById('global-balance').innerText = "Bilanci: $" + DB[currentUser].bal.toFixed(2);
+}
+}
+
+// Filtri i kategorive të Sallës Gjigante
+function filtroLojerat(kategoria, elementi) {
+let butonat = document.querySelectorAll('.category-btn');
+butonat.forEach(b => b.classList.remove('active'));
+elementi.classList.add('active');
+
+let lojerat = document.querySelectorAll('.game-box');
+lojerat.forEach(l => {
+if(kategoria === 'all' || l.getAttribute('data-cat') === kategoria) {
+l.style.display = 'flex';
+} else {
+l.style.display = 'none';
+}
+});
+}
+
+function hapLojeReale(titulli, baseUrl) {
+if(!eshteKycur) { alert("Kyçu fillimisht!"); shfaqSeksionin('login'); return; }
+document.getElementById('active-game-title').innerText = "Lojë Aktive: " + titulli;
+document.getElementById('game-iframe').src = baseUrl;
+document.getElementById('game-screen-area').classList.remove('d-none');
+window.scrollTo(0, document.getElementById('game-screen-area').offsetTop);
+}
+
+function ndryshoFondeLive(eshteFitim) {
+let vleraInput = parseFloat(document.getElementById('live-calc-input').value);
+if(isNaN(vleraInput) || vleraInput <= 0) return;
+let DB = JSON.parse(localStorage.getItem('MEGA_USERS'));
+if(eshteFitim) { DB[currentUser].bal += vleraInput; }
+else { if(DB[currentUser].bal >= vleraInput) DB[currentUser].bal -= vleraInput; }
+localStorage.setItem('MEGA_USERS', JSON.stringify(DB));
+rifreskoBilancin();
+}
+
+function mbyllLojeReale() {
+document.getElementById('game-iframe').src = "";
+document.getElementById('game-screen-area').classList.add('d-none');
+rifreskoBilancin();
+}
+</script>
+</body>
+</html>
